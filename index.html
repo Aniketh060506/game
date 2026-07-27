@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Time Loop Survival – Playable 1st Person Temporal Research Facility Prototype." />
+  <title>TIME LOOP SURVIVAL — Playable Temporal Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body class="fps-mode">
+  <!-- Canvas -->
+  <canvas id="gl-canvas"></canvas>
+
+  <!-- ── FIRST PERSON CROSSHAIR & PROMPT ─────────────── -->
+  <div id="crosshair-wrap">
+    <div id="crosshair"></div>
+    <div id="interaction-prompt">
+      <span class="key-badge">E</span>
+      <span id="prompt-text">INTERACT</span>
+    </div>
+  </div>
+
+  <!-- ── TOP OBJECTIVE BANNER ────────────────────────── -->
+  <div id="objective-bar">
+    <div class="obj-icon">◈</div>
+    <div class="obj-content">
+      <span class="obj-title">CURRENT OBJECTIVE</span>
+      <span id="objective-text">LOCATE LEVEL-2 SECURITY KEYCARD ON LAB TABLE</span>
+    </div>
+  </div>
+
+  <!-- ── TOP BAR ─────────────────────────────────────── -->
+  <header id="top-bar">
+    <div class="top-bar-left">
+      <div class="logo-mark">TLS</div>
+      <div class="header-titles">
+        <span class="facility-label">FACILITY ΣIGMA-7 · UNDERGROUND LEVEL B3</span>
+        <span class="room-label">CHAMBER 04 — TEMPORAL DISRUPTION LAB</span>
+      </div>
+    </div>
+    <div class="top-bar-center">
+      <div id="loop-counter">
+        <span class="loop-label">LOOP</span>
+        <span id="loop-number">01</span>
+        <div class="loop-progress-ring">
+          <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle id="ring-fill" cx="18" cy="18" r="15" class="ring-fg"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="top-bar-right">
+      <div class="sys-status">
+        <span class="status-dot" id="power-dot"></span><span id="power-label">POWER: OFFLINE</span>
+      </div>
+      <div class="sys-status">
+        <span class="status-dot blink" id="rift-dot"></span><span id="rift-label">RIFT: STABLE</span>
+      </div>
+      <div id="clock-display"></div>
+    </div>
+  </header>
+
+  <!-- ── LEFT PANEL ─────────────────────────────────── -->
+  <aside id="left-panel">
+    <section class="panel-section">
+      <h3 class="section-title">◈ INVENTORY</h3>
+      <div id="inventory-list">
+        <div class="inventory-empty" id="inv-empty">No keycards or items held</div>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h3 class="section-title">◈ CONTROLS</h3>
+      <div class="control-legend">
+        <div class="legend-row"><span class="key-tag">WASD</span><span>Walk / Strafe</span></div>
+        <div class="legend-row"><span class="key-tag">MOUSE</span><span>Look Around</span></div>
+        <div class="legend-row"><span class="key-tag">SPACE</span><span>Jump</span></div>
+        <div class="legend-row"><span class="key-tag">E</span><span>Interact with Object</span></div>
+        <div class="legend-row"><span class="key-tag">CLICK</span><span>Lock Mouse Pointer</span></div>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h3 class="section-title">◈ DIAGNOSTICS</h3>
+      <div id="diagnostic-feed"></div>
+    </section>
+  </aside>
+
+  <!-- ── RIGHT PANEL ────────────────────────────────── -->
+  <aside id="right-panel">
+    <section class="panel-section">
+      <h3 class="section-title">◈ OBJECT INSPECTOR</h3>
+      <div id="inspector-content">
+        <div class="inspector-idle">
+          <div class="idle-icon">◉</div>
+          <p>Aim crosshair at objects and press <strong>[E]</strong> to inspect & interact.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h3 class="section-title">◈ OBJECTIVE PROGRESS</h3>
+      <div id="socket-list"></div>
+    </section>
+
+    <section class="panel-section">
+      <h3 class="section-title">◈ EXPORT BLUEPRINT</h3>
+      <div class="export-buttons">
+        <button class="export-btn" id="exp-obj">OBJ Model</button>
+        <button class="export-btn" id="exp-unity">Unity C#</button>
+        <button class="export-btn" id="exp-ue5">Unreal 5 Py</button>
+        <button class="export-btn" id="exp-json">JSON Spec</button>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ── BOTTOM HUD ──────────────────────────────────── -->
+  <div id="bottom-hud">
+    <div class="hud-left">
+      <div class="co-op-players">
+        <div class="player-slot p1"><span>P1</span></div>
+        <div class="player-slot p2"><span>P2</span></div>
+        <div class="player-slot p3"><span>P3</span></div>
+        <div class="player-slot p4"><span>P4</span></div>
+      </div>
+      <span class="hud-text">1ST-PERSON CO-OP MODE</span>
+    </div>
+    <div class="hud-center">
+      <div id="hud-alert-bar">
+        <span id="hud-alert-text">◆ CLICK CANVAS TO START FIRST PERSON CONTROLS — WASD TO MOVE — SPACE TO JUMP — E TO INTERACT ◆</span>
+      </div>
+    </div>
+    <div class="hud-right">
+      <span class="hud-hint">WASD + Space + E</span>
+      <div class="fps-counter" id="fps-display">60 FPS</div>
+    </div>
+  </div>
+
+  <!-- ── LOOP COMPLETE BANNER ───────────────────────── -->
+  <div id="loop-banner">
+    <div class="banner-box">
+      <div class="banner-title">TEMPORAL LOOP 01 COMPLETED</div>
+      <div class="banner-sub">RESTARTING TIMELINE — CHAMBER 04 RESETTING...</div>
+    </div>
+  </div>
+
+  <!-- ── LOADING SCREEN ──────────────────────────────── -->
+  <div id="loading-screen">
+    <div class="loading-content">
+      <div class="loading-logo">TLS</div>
+      <div class="loading-title">TIME LOOP SURVIVAL</div>
+      <div class="loading-sub">CHAMBER 04 · PLAYABLE FIRST-PERSON PROTOTYPE</div>
+      <div class="loading-bar-wrap">
+        <div class="loading-bar" id="loading-bar"></div>
+      </div>
+      <div class="loading-status" id="loading-status">Initializing first-person physics & temporal engine...</div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
